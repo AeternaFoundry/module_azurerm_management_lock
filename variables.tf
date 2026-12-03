@@ -18,11 +18,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.management_locks : (
+        (can(regex("[A-Za-z0-9-_]", v.name))) && (length(v.name) >= 0 && length(v.name) <= 259)
+      )
+    ])
+    error_message = "all of: can only consist of alphanumeric characters, dashes and underscores; must be between 0 and 259 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.management_locks : (
+        contains(["CanNotDelete", "ReadOnly"], v.lock_level)
+      )
+    ])
+    error_message = "must be one of: CanNotDelete, ReadOnly"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.management_locks : (
         v.notes == null || (length(v.notes) >= 0 && length(v.notes) <= 512)
       )
     ])
     error_message = "must be between 0 and 512 characters"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
